@@ -1,4 +1,17 @@
+<div align="center">
+
 # FraudScope: IEEE-CIS Fraud Detection Research
+
+### A project exploring practical engineering and software solutions.
+
+> A leakage-aware research workflow for transaction-fraud detection using the IEEE-CIS dataset.
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![LightGBM](https://img.shields.io/badge/LightGBM-2E8B57)](https://lightgbm.readthedocs.io/) [![pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+
+[Dataset](https://www.kaggle.com/competitions/ieee-fraud-detection/data) • [Source](src/) • [Tests](tests/) • [Documentation](docs/)
+
+</div>
+udScope: IEEE-CIS Fraud Detection Research
 
 > A leakage-aware research workflow for transaction-fraud detection using the IEEE-CIS dataset.
 
