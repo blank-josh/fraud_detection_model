@@ -1,28 +1,83 @@
-# FraudScope — Fraud Detection Research Project
+<div align="center">
 
-FraudScope is a reproducible, Colab-friendly fraud detection project. It starts with an IEEE-CIS supervised baseline, then adds careful validation, transaction-behavior features, cost-aware evaluation, anomaly scoring, and an investigation-oriented reporting layer.
+# FraudScope
 
-## Important data note
-The real IEEE-CIS competition data is **not included** in this ZIP. It is large and governed by Kaggle competition terms. A small **synthetic sample** is included only to test that the project structure and pipeline run; it is not suitable for meaningful model-performance claims.
+### A leakage-aware workflow for credit card fraud detection research.
 
-Dataset page: https://www.kaggle.com/competitions/ieee-fraud-detection/data
+A reproducible, Colab-friendly project that combines data auditing, chronological validation, supervised fraud classification, feature engineering, and cost-aware evaluation.
+
+[Dataset](https://www.kaggle.com/competitions/ieee-fraud-detection/data) · [Source](src/) · [Tests](tests/)
+
+</div>
+
+---
+
+## Overview
+
+FraudScope explores a practical fraud-detection workflow using the IEEE-CIS Fraud Detection dataset. The project is structured to make data preparation and evaluation explicit, with particular attention to class imbalance and information leakage.
+
+The repository includes a small synthetic sample for checking the pipeline structure. It is not suitable for reporting model-performance results.
+
+## Workflow
+
+1. Audit the input tables, schema, and missing values.
+2. Join transaction and identity data using `TransactionID`.
+3. Create chronological train, validation, and test partitions using `TransactionDT`.
+4. Fit preprocessing steps on training data only.
+5. Train a LightGBM baseline.
+6. Evaluate average precision, precision, recall, F1, and recall at a fixed alert budget.
+7. Run feature-engineering ablations.
+8. Explore optional anomaly scores and future extensions.
+
+## Dataset Setup
+
+The real IEEE-CIS competition data is **not included** in this repository. It is subject to Kaggle's competition terms and must be downloaded separately.
 
 Required files:
+
 - `train_transaction.csv`
 - `train_identity.csv`
 
-The tables are joined on `TransactionID`; the target is `isFraud`.
+Download them from the [IEEE-CIS Fraud Detection competition](https://www.kaggle.com/competitions/ieee-fraud-detection/data), then place them under:
 
-## Fastest path: Google Colab
-1. Upload this ZIP to Google Drive or open Colab at https://colab.research.google.com/.
-2. Upload and unzip `FraudScope.zip` in Colab, or upload `notebooks/FraudScope_M1.ipynb`.
-3. Run notebook cells from top to bottom.
-4. Keep `USE_SYNTHETIC_SAMPLE = True` for a quick smoke test.
-5. To use IEEE-CIS, download the two required CSVs from Kaggle and place them in `data/raw/ieee_cis/` (or change `DATA_DIR` in the notebook). Set `USE_SYNTHETIC_SAMPLE = False`.
-6. The real dataset can be large. Use a Colab runtime with enough RAM and avoid printing entire dataframes.
+```text
+data/
+└── raw/
+    └── ieee_cis/
+        ├── train_transaction.csv
+        └── train_identity.csv
+```
 
-## Local setup
-Python 3.10+ recommended.
+The exact data directory can be changed in the notebook or configuration.
+
+## Getting Started
+
+### Requirements
+
+- Python 3.10+
+- pip
+- Kaggle account and permission to access the competition data for the full experiment
+
+### Local Setup
+
+```bash
+git clone https://github.com/blank-josh/fraud_detection_model.git
+cd fraud_detection_model
+
+python -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+# Windows
+.venv\Scripts\activate
+
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install dependencies and the local package:
 
 ```bash
 pip install -r requirements.txt
@@ -30,40 +85,48 @@ python -m pip install -e .
 pytest -q
 ```
 
-The first milestone notebook is the guided entry point:
-`notebooks/FraudScope_M1.ipynb`
+### Google Colab
 
-## Project workflow
-1. Data/schema audit
-2. Join transaction and identity tables
-3. Leakage-aware chronological train/validation/test split using `TransactionDT`
-4. Train-only preprocessing
-5. LightGBM baseline
-6. Evaluation with average precision, precision, recall, F1 and recall at a fixed alert budget
-7. Feature engineering ablations
-8. Optional anomaly score experiment
-9. Future extensions: calibrated cost-sensitive decisions, explainability, drift monitoring and graph features if the dataset supports defensible entity links.
+The guided entry point is:
 
-## Design principles
-- Never fit imputers or encoders on validation/test data.
-- Never use `isFraud` as a feature.
+```text
+notebooks/FraudScope_M1.ipynb
+```
+
+Upload the project or notebook to Colab, then follow the notebook's data setup instructions. Keep the synthetic sample enabled for a quick pipeline smoke test. Disable it only after placing the real competition files in the configured data directory.
+
+## Design Principles
+
+- Never fit imputers, encoders, or scalers on validation or test data.
+- Never include `isFraud` as a model feature.
 - Exclude `TransactionID` from model inputs by default.
-- Use `TransactionDT` for chronological ordering; treat it as an elapsed-time offset, not a wall-clock timestamp.
-- Do not claim that shared identifiers prove fraud rings.
-- Do not use the included synthetic data to report benchmark results.
-- Preserve a clean separation between exploratory notebooks, reusable source code, tests and reports.
+- Use `TransactionDT` for chronological ordering; it is an elapsed-time offset, not a wall-clock timestamp.
+- Do not treat shared identifiers as proof of coordinated fraud.
+- Keep synthetic smoke-test results separate from real-data evaluation.
 
-## Folder map
-- `notebooks/` — Colab walkthrough
-- `src/fraudscope/` — reusable audit and evaluation helpers
-- `tests/` — quick tests
-- `data/sample/` — synthetic smoke-test data only
-- `docs/` — workflow and research map
-- `reports/` — generated audit reports and experiment outputs
+## Project Structure
 
-## Current milestone acceptance criteria
-- Notebook runs end-to-end on the synthetic sample.
-- Schema and missingness report is generated.
-- Chronological split is verified.
-- A baseline model produces metrics without test-set tuning.
-- Real-data results are reported separately from smoke-test results.
+```text
+.
+├── notebooks/       # Guided Colab workflow
+├── src/fraudscope/  # Reusable audit and evaluation code
+├── tests/           # Automated checks
+├── data/sample/     # Synthetic smoke-test data
+├── docs/            # Workflow and research notes
+└── reports/         # Generated reports and experiment outputs
+```
+
+## Limitations
+
+- Real-data results require the separately downloaded IEEE-CIS files.
+- Synthetic sample data is only for verifying that the project runs.
+- Fraud patterns and data distributions can change; offline metrics do not establish production readiness.
+- Thresholds and alert budgets should be selected for the intended operational context.
+
+## Contributing
+
+Issues and pull requests are welcome. Please include the motivation, methodology, and any relevant test results with substantial changes.
+
+## License
+
+See [LICENSE](LICENSE) for licensing information.
